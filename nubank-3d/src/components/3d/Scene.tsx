@@ -5,7 +5,6 @@ import { Canvas } from '@react-three/fiber';
 import { PerspectiveCamera, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import Card3D, { CardTierKey } from './Card3D';
-import FloatingParticles from './FloatingParticles';
 
 interface SceneProps {
   tierKey: CardTierKey;
@@ -28,7 +27,7 @@ export default function Scene({
   useEffect(() => {
     const updateInitialZoom = () => {
       const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-      zoomRef.current = aspect < 0.75 ? 8.4 : 6.2;
+      zoomRef.current = aspect < 0.75 ? 7.0 : 5.0;
     };
     updateInitialZoom();
     window.addEventListener('resize', updateInitialZoom);
@@ -37,7 +36,7 @@ export default function Scene({
 
   if (contextLost) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-[#0e0517] text-purple-200/80 text-sm">
+      <div className="absolute inset-0 flex items-center justify-center bg-[#09060D] text-purple-200/80 text-sm">
         Visualização 3D pausada. Recarregue a página para restaurar.
       </div>
     );
@@ -45,7 +44,7 @@ export default function Scene({
 
   return (
     <div
-      className="absolute inset-0 w-full h-full z-[1] cursor-grab active:cursor-grabbing touch-none"
+      className="relative w-full h-full cursor-grab active:cursor-grabbing touch-none"
       onDoubleClick={onDoubleFlip}
     >
       <Canvas
@@ -71,7 +70,7 @@ export default function Scene({
           });
         }}
       >
-        <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={40} />
+        <PerspectiveCamera makeDefault position={[0, 0, 5.0]} fov={40} />
 
         {/* Studio softbox environment reflections */}
         <Environment resolution={256} frames={1}>
@@ -86,7 +85,7 @@ export default function Scene({
           <Lightformer
             form="rect"
             intensity={3.0}
-            color="#b84dff"
+            color="#aa68ff"
             position={[-6, 2, -2]}
             rotation={[0, Math.PI / 2, 0]}
             scale={[8, 6, 1]}
@@ -94,7 +93,7 @@ export default function Scene({
           <Lightformer
             form="rect"
             intensity={2.2}
-            color="#6d28d9"
+            color="#490b75"
             position={[6, -3, 2]}
             rotation={[0, -Math.PI / 2, 0]}
             scale={[8, 5, 1]}
@@ -102,7 +101,7 @@ export default function Scene({
           <Lightformer
             form="ring"
             intensity={1.5}
-            color="#e9d5ff"
+            color="#d2a5ff"
             position={[0, -5, 4]}
             rotation={[-Math.PI / 2, 0, 0]}
             scale={6}
@@ -111,7 +110,7 @@ export default function Scene({
 
         {/* Studio lighting calibrated for Three.js r187 physical lights */}
         <ambientLight intensity={0.75} />
-        <hemisphereLight args={['#f3e8ff', '#140820', 0.5]} />
+        <hemisphereLight args={['#eadbf1', '#09060D', 0.5]} />
 
         {/* Main front key light */}
         <directionalLight position={[4, 6, 7]} intensity={1.6} />
@@ -120,7 +119,7 @@ export default function Scene({
         <pointLight
           position={[-5, 3, -3]}
           intensity={2.4}
-          color="#b84dff"
+          color="#aa68ff"
           distance={20}
           decay={0}
         />
@@ -129,18 +128,17 @@ export default function Scene({
         <pointLight
           position={[5, -4, 3]}
           intensity={1.9}
-          color="#6d28d9"
+          color="#490b75"
           distance={20}
           decay={0}
         />
 
         {/* Soft bottom fill light for beveled edges */}
-        <directionalLight position={[-3, -5, 4]} intensity={0.65} color="#e9d5ff" />
+        <directionalLight position={[-3, -5, 4]} intensity={0.65} color="#d2a5ff" />
 
         {/* Horizon-matched exponential fog */}
-        <fogExp2 attach="fog" args={['#0e0517', 0.045]} />
+        <fogExp2 attach="fog" args={['#09060D', 0.045]} />
 
-        <FloatingParticles />
         <Card3D
           tierKey={tierKey}
           autoRotate={autoRotate}

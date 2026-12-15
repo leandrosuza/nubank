@@ -13,7 +13,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="w-full bg-[#0e0517] border-t border-white/10 py-14 md:py-16">
+    <footer className="w-full bg-[#09060D] border-t border-white/10 py-14 md:py-16">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           <div className="md:col-span-1">

@@ -2,83 +2,58 @@
 
 import { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const FEATURES = [
   {
     index: '01',
-    title: 'Controle total em tempo real',
+    title: 'Conta com rendimento automático',
     description:
-      'Acompanhe cada transação com notificações instantâneas. Defina alertas, categorize gastos e ajuste o limite direto pelo app.',
+      'Seu dinheiro rende 100% do CDI, melhor que a poupança. Sem precisar fazer nada, o rendimento é automático.',
     span: 'md:col-span-2',
     visual: (
-      <div className="relative w-full h-36 rounded-xl bg-[#f4f1f8] border border-[#e7e0f2] p-5 flex flex-col justify-between">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-neutral-500">Fatura atual</p>
-            <p className="text-2xl font-semibold text-neutral-900 tabular-nums mt-0.5">
-              R$ 1.840,00
-            </p>
-          </div>
-          <span className="text-xs font-medium text-[#6b07ad]">
-            Limite disponível: R$ 6.160,00
-          </span>
-        </div>
-        <div className="space-y-1.5">
-          <div className="w-full h-2 bg-neutral-200 rounded-full overflow-hidden">
-            <div className="h-full w-[23%] bg-[#820AD1] rounded-full" />
-          </div>
-          <div className="flex justify-between text-xs text-neutral-500 tabular-nums">
-            <span>23% utilizado</span>
-            <span>R$ 8.000,00</span>
-          </div>
+      <div className="relative w-full h-36 rounded-xl bg-gray-50 border border-gray-200 p-5 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-4xl font-bold text-[#820AD1] tabular-nums">100%</p>
+          <p className="text-sm text-neutral-600 mt-1">do CDI</p>
         </div>
       </div>
     ),
   },
   {
     index: '02',
-    title: 'Segurança sem complicações',
+    title: 'Cartão sem anuidade',
     description:
-      'Bloqueio instantâneo do cartão pelo app e confirmação por biometria em todas as compras.',
+      'O famoso roxinho sem mensalidade. Use sem custo e aproveite todos os benefícios.',
     span: 'md:col-span-1',
     visual: (
-      <div className="relative w-full h-36 rounded-xl bg-[#f4f1f8] border border-[#e7e0f2] p-5 flex items-center justify-center">
-        <div className="w-14 h-14 rounded-2xl bg-white border border-[#e7e0f2] flex items-center justify-center">
-          <svg
-            className="w-7 h-7 text-[#820AD1]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-            />
-          </svg>
+      <div className="relative w-full h-36 rounded-xl bg-gray-50 border border-gray-200 p-5 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-4xl font-bold text-[#820AD1] tabular-nums">R$ 0</p>
+          <p className="text-sm text-neutral-600 mt-1">de anuidade</p>
         </div>
       </div>
     ),
   },
   {
     index: '03',
-    title: 'Tudo em um só app',
+    title: 'Pix e transferências gratuitas',
     description:
-      'Cartão, conta digital, investimentos e seguros integrados sem taxas escondidas.',
+      'Envie e receba dinheiro na hora, para qualquer banco, sem pagar nada. Ilimitado e transparente.',
     span: 'md:col-span-3',
     visual: (
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
         {[
-          { label: 'Conta digital', detail: 'Rendimento automático' },
-          { label: 'Cartão virtual', detail: 'Compras online seguras' },
-          { label: 'Caixinhas', detail: 'Metas com liquidez diária' },
           { label: 'Pix 24h', detail: 'Transferências instantâneas' },
+          { label: 'TEDs grátis', detail: 'Sem tarifas' },
+          { label: 'Sem limite', detail: 'Movimentação ilimitada' },
+          { label: 'Para qualquer banco', detail: 'Transferências totais' },
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-xl bg-[#f4f1f8] border border-[#e7e0f2] px-4 py-3.5"
+            className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3.5"
           >
             <p className="text-sm font-semibold text-neutral-900">{item.label}</p>
             <p className="text-xs text-neutral-600 mt-1">{item.detail}</p>
@@ -96,48 +71,82 @@ export default function FeatureHighlight() {
     const section = sectionRef.current;
     if (!section) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            gsap.fromTo(
-              section.querySelectorAll('.feat-reveal'),
-              { y: 24, opacity: 0 },
-              {
-                y: 0,
-                opacity: 1,
-                duration: 0.7,
-                stagger: 0.08,
-                ease: 'power3.out',
-                clearProps: 'transform,opacity',
-              }
-            );
-            observer.disconnect();
+    const ctx = gsap.context(() => {
+      // Header animation with blur-in
+      const header = section.querySelector('.feat-header');
+      if (header) {
+        gsap.fromTo(
+          header,
+          { y: 40, opacity: 0, filter: 'blur(8px)' },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
           }
-        });
-      },
-      { threshold: 0.15 }
-    );
+        );
+      }
 
-    observer.observe(section);
-    return () => observer.disconnect();
+      // Bento grid items with scale and rotation reveal
+      const items = section.querySelectorAll('.feat-reveal');
+      gsap.fromTo(
+        items,
+        { y: 50, scale: 0.92, opacity: 0, rotationX: 8 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          rotationX: 0,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 75%',
+            toggleActions: 'play none none reverse',
+          },
+          clearProps: 'transform,opacity',
+        }
+      );
+
+      // Parallax effect on cards within grid
+      items.forEach((item, i) => {
+        gsap.to(item, {
+          y: -20 + (i % 3) * 10,
+          scrollTrigger: {
+            trigger: item,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.5,
+          },
+        });
+      });
+    }, section);
+
+    return () => ctx.revert();
   }, []);
 
   return (
     <section
       id="features"
       ref={sectionRef}
-      className="relative w-full py-24 md:py-32 bg-[#fafafa] text-neutral-900"
+      className="relative w-full py-24 md:py-32 bg-white text-neutral-900"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         {/* Header */}
-        <div className="feat-reveal max-w-2xl mb-14 md:mb-16">
+        <div className="feat-header max-w-2xl mb-14 md:mb-16">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-neutral-900 leading-[1.1]">
-            Feito para simplificar a sua vida financeira
+            Feito para simplificar sua vida financeira
           </h2>
           <p className="mt-4 text-base md:text-lg text-neutral-600 leading-relaxed">
-            Sem burocracia, sem letras miúdas. Tudo que você precisa em um só lugar,
-            com clareza em cada movimentação.
+            Sem anuidade, sem tarifas escondidas. Tudo que você precisa em um só app,
+            com transparência total.
           </p>
         </div>
 

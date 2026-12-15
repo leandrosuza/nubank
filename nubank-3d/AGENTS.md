@@ -58,10 +58,18 @@ A 3D landing page for Nubank, built with Next.js 16, React Three Fiber, and foll
 - `src/components/3d/Card3D.tsx` - 3D card component
 - `src/components/3d/FloatingParticles.tsx` - Particle system
 
-### Color Palette
-- Background: #09060D
-- Accent: #820AD1
-- Accent Soft: #A855F7
+### Color Palette (Nubank Official Brand Colors)
+The project uses the official Nubank brand colors for consistency:
+- Primary (Brand Core): #820AD1
+- Primary Hover: #490b75
+- Primary Pressed: #290b4d
+- Primary Soft: #aa68ff
+- Primary Tint: #d2a5ff
+- Primary Surface: #eadbf1
+- Canvas (White): #FFFFFF
+
+Project-specific colors:
+- Background: #09060D (dark theme)
 - Foreground: #FAFAFA
 - Muted: #666666 (gray-500), Gray-400 for secondary text
 - Border: #1A1A1A

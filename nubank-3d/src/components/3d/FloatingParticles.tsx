@@ -51,7 +51,7 @@ export default function FloatingParticles() {
   });
 
   const glassMaterialProps = {
-    color: '#a855f7',
+    color: '#aa68ff',
     metalness: 0.15,
     roughness: 0.12,
     transparent: true,

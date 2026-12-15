@@ -1,174 +1,128 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { CARD_TIERS, CardTierKey } from '../3d/Card3D';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { CardTierKey } from '../3d/Card3D';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Scene = dynamic(() => import('../3d/Scene'), {
   ssr: false,
   loading: () => (
     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-      <div className="w-64 sm:w-80 aspect-[1.586/1] rounded-[18px] border border-white/15 bg-[linear-gradient(135deg,#820AD1_0%,#9D25F0_55%,#580591_100%)] opacity-40" />
+      <div className="w-64 sm:w-80 aspect-[1.586/1] rounded-[18px] border border-white/15 bg-[linear-gradient(135deg,#820AD1_0%,#aa68ff_50%,#490b75_100%)] opacity-40" />
     </div>
   ),
 });
 
-const TIER_ORDER: CardTierKey[] = ['classic', 'ultraviolet', 'platinum'];
-
 export default function Hero() {
-  const [tierKey, setTierKey] = useState<CardTierKey>('classic');
-  const [autoRotate, setAutoRotate] = useState(true);
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [resetSignal, setResetSignal] = useState(0);
-  const [dockOpen, setDockOpen] = useState(true);
+  const tierKey = 'classic' as CardTierKey;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
-  const activeTier = CARD_TIERS[tierKey];
+  useEffect(() => {
+    // Cinematic entrance animation
+    const ctx = gsap.context(() => {
+      // Animate entire content container
+      if (contentRef.current) {
+        gsap.fromTo(
+          contentRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.8, ease: 'power2.out', delay: 0.2 }
+        );
+      }
 
-  const handleFlip = useCallback(() => {
-    setIsFlipped((prev) => !prev);
-  }, []);
+      // Card parallax on scroll
+      if (cardRef.current) {
+        gsap.to(cardRef.current, {
+          y: -100,
+          rotateX: 15,
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1.5,
+          },
+        });
+      }
+    }, heroRef);
 
-  const handleReset = useCallback(() => {
-    setIsFlipped(false);
-    setResetSignal((prev) => prev + 1);
+    return () => ctx.revert();
   }, []);
 
   return (
     <section
       id="hero"
-      className="relative w-full min-h-screen h-[100svh] bg-[#0e0517] overflow-hidden select-none"
+      ref={heroRef}
+      className="relative w-full min-h-screen flex items-center overflow-hidden select-none"
     >
-      {/* Dynamic ambient glow matching reference HTML */}
-      <div
-        className="ambient-glow"
-        style={{
-          background: `radial-gradient(circle, ${activeTier.glowColor} 0%, rgba(14, 5, 23, 0) 70%)`,
-        }}
-      />
+      {/* Wavy purple background extending to next section */}
+      <div className="absolute inset-0 bg-white">
+        <svg
+          className="absolute top-0 left-0 w-full h-full"
+          viewBox="0 0 1440 1800"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0,0 L850,0 C920,200 960,450 920,700 C880,950 840,1250 800,1800 L0,1800 Z"
+            fill="#490b75"
+          />
+        </svg>
+      </div>
 
-      {/* Interactive 3D Card Background Viewport */}
-      <Scene
-        tierKey={tierKey}
-        autoRotate={autoRotate}
-        isFlipped={isFlipped}
-        resetSignal={resetSignal}
-        onDoubleFlip={handleFlip}
-      />
-
-      {/* Minimal top-left editorial headline floating cleanly over the 3D background */}
-      <div className="pointer-events-none absolute top-0 left-0 right-0 z-10 max-w-7xl mx-auto px-6 lg:px-12 pt-24 md:pt-28">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="max-w-xl">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-white leading-[1.08]">
-              Seu dinheiro. <span className="text-[#a855f7]">Seu mundo.</span>
+      {/* Content overlay with equal edges */}
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-16 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-[40%_60%] gap-8 lg:gap-16 items-center">
+          {/* Left panel - Copy - centered over purple area */}
+          <div ref={contentRef} className="flex flex-col justify-center max-w-sm">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.02] tracking-tight mb-6">
+              Seu dinheiro.<br />
+              Seu mundo.
             </h1>
-            <p className="mt-2.5 text-sm sm:text-base text-purple-100/75">
-              {activeTier.subtitle}
+            
+            <p className="text-lg md:text-xl text-white/90 leading-relaxed mb-10 max-w-md">
+              Uma nova experiência financeira.
             </p>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button
+                onClick={() => document.getElementById('closing')?.scrollIntoView({ behavior: 'smooth' })}
+                className="px-8 py-4 bg-[#FFDD00] hover:bg-[#E5C700] text-[#1A1A1A] font-semibold rounded-full transition-all duration-200 transform hover:scale-105 active:scale-95"
+              >
+                Começar
+              </button>
+              <button
+                onClick={() => document.getElementById('freedom')?.scrollIntoView({ behavior: 'smooth' })}
+                className="px-8 py-4 border-2 border-white text-white hover:bg-white/10 font-medium rounded-full transition-all duration-200"
+              >
+                Explorar
+              </button>
+            </div>
           </div>
 
-          <p className="hidden lg:block text-xs text-purple-200/65 whitespace-nowrap">
-            Arraste para girar · Clique duplo para virar · Role abaixo para explorar
-          </p>
+          {/* Right panel - 3D Card */}
+          <div ref={cardRef} className="relative h-[350px] sm:h-[400px] lg:h-[450px] flex items-center justify-center">
+            <Scene
+              tierKey={tierKey}
+              autoRotate={false}
+              isFlipped={false}
+              resetSignal={0}
+              onDoubleFlip={() => {}}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Collapsible Unified Bottom Control Dock */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 w-[min(94vw,680px)] pointer-events-none">
-        <button
-          type="button"
-          onClick={() => setDockOpen((prev) => !prev)}
-          className="pointer-events-auto px-3.5 py-1.5 rounded-md control-dock text-xs font-medium text-purple-100/85 hover:text-white cursor-pointer whitespace-nowrap"
-          aria-expanded={dockOpen}
-        >
-          {dockOpen ? '▾ Ocultar controles' : '▴ Mostrar controles'}
-        </button>
-
-        {dockOpen && (
-          <div className="pointer-events-auto w-full control-dock rounded-2xl p-2 flex flex-col sm:flex-row items-center justify-between gap-2">
-            {/* Tier selector */}
-            <div
-              className="flex items-center gap-1.5 w-full sm:w-auto justify-center"
-              role="group"
-              aria-label="Modelos de cartão"
-            >
-              {TIER_ORDER.map((key) => {
-                const tier = CARD_TIERS[key];
-                const isActive = key === tierKey;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setTierKey(key)}
-                    aria-pressed={isActive}
-                    className={`tier-btn flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-medium border flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
-                      isActive
-                        ? 'tier-btn-active text-white'
-                        : 'border-transparent text-purple-100/80 hover:bg-white/5 hover:text-white'
-                    }`}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: tier.swatch,
-                        border: `1px solid ${tier.swatchBorder}`,
-                      }}
-                    />
-                    <span>{tier.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="hidden sm:block w-px h-6 bg-white/10" aria-hidden="true" />
-
-            {/* Action controls */}
-            <div className="flex items-center gap-1.5 w-full sm:w-auto justify-center">
-              <button
-                type="button"
-                onClick={handleFlip}
-                className="px-3.5 py-2 rounded-xl text-xs font-medium text-white bg-white/5 hover:bg-purple-700/35 border border-white/10 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-              >
-                <svg
-                  className="w-3.5 h-3.5 text-purple-300 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-                <span>{isFlipped ? 'Ver frente' : 'Virar cartão'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAutoRotate((prev) => !prev)}
-                aria-pressed={autoRotate}
-                className={`px-3.5 py-2 rounded-xl text-xs font-medium border whitespace-nowrap cursor-pointer ${
-                  autoRotate
-                    ? 'bg-purple-700/35 border-purple-400/50 text-white'
-                    : 'bg-white/5 border-white/10 text-purple-100/75 hover:text-white'
-                }`}
-              >
-                {autoRotate ? 'Rotação: ON' : 'Rotação: OFF'}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleReset}
-                className="px-3 py-2 rounded-xl text-xs font-medium text-purple-200/85 hover:text-white hover:bg-white/5 border border-transparent whitespace-nowrap cursor-pointer"
-              >
-                Resetar
-              </button>
-            </div>
+      {/* Scroll indicator */}
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-6 h-10 border border-white/40 rounded-full flex justify-center pt-2">
+            <div className="w-1.5 h-3 bg-white/60 rounded-full animate-bounce" />
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

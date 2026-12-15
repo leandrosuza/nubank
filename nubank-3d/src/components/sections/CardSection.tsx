@@ -2,62 +2,135 @@
 
 import { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
-import { useInView } from 'react-intersection-observer';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const CARD_BENEFITS = [
   { label: 'Ajuste de limite em tempo real pelo app' },
-  { label: 'Bloqueio e desbloqueio temporário em um toque' },
+  { label: 'Bloqueio e desbloqueio instantâneo em um toque' },
   { label: 'Notificações instantâneas a cada compra' },
   { label: 'Cartão virtual exclusivo para compras online' },
 ];
 
 export default function CardSection() {
-  const { ref, inView } = useInView({ threshold: 0.25, triggerOnce: true });
+  const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!inView) return;
-    if (contentRef.current) {
-      gsap.fromTo(
-        contentRef.current,
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.75, ease: 'power3.out', clearProps: 'transform,opacity' }
-      );
-    }
-    if (cardRef.current) {
-      gsap.fromTo(
-        cardRef.current,
-        { y: 28, opacity: 0, rotate: 3 },
-        {
-          y: 0,
-          opacity: 1,
-          rotate: 0,
-          duration: 0.85,
-          ease: 'power3.out',
-          delay: 0.12,
-          clearProps: 'transform,opacity',
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      // Content slide-in from left with blur
+      if (contentRef.current) {
+        gsap.fromTo(
+          contentRef.current,
+          { x: -60, opacity: 0, filter: 'blur(8px)' },
+          {
+            x: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.95,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+
+        // Stagger list items
+        const listItems = contentRef.current.querySelectorAll('li');
+        gsap.fromTo(
+          listItems,
+          { x: -30, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 70%',
+              toggleActions: 'play none none reverse',
+            },
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
+
+      // Card 3D rotation reveal from right
+      if (cardRef.current) {
+        const cardInner = cardRef.current.querySelector('.card-inner');
+        
+        gsap.fromTo(
+          cardRef.current,
+          { x: 80, opacity: 0, rotationY: 25, scale: 0.9 },
+          {
+            x: 0,
+            opacity: 1,
+            rotationY: 0,
+            scale: 1,
+            duration: 1.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 75%',
+              toggleActions: 'play none none reverse',
+            },
+            clearProps: 'transform,opacity',
+          }
+        );
+
+        // Subtle hover-like effect on scroll
+        if (cardInner) {
+          gsap.to(cardInner, {
+            rotateY: 5,
+            rotateX: -5,
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.5,
+            },
+          });
         }
-      );
-    }
-  }, [inView]);
+      }
+
+      // Parallax section background
+      gsap.to(section, {
+        backgroundPositionY: 30,
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       id="card-section"
-      ref={ref}
-      className="relative w-full py-24 md:py-32 bg-[#140820] border-t border-white/5"
+      ref={sectionRef}
+      className="relative w-full py-24 md:py-32 bg-[#0a0710] border-t border-white/5"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-24 items-center">
           <div ref={contentRef} className="order-2 lg:order-1">
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-white leading-[1.05]">
-              Seu cartão. <span className="text-[#a855f7]">Suas regras.</span>
+              Cartão <span className="text-[#aa68ff]">sem anuidade.</span>
             </h2>
 
             <p className="mt-5 text-base md:text-lg text-neutral-300 leading-relaxed max-w-md">
-              Ajuste limites, bloqueie temporariamente e acompanhe cada compra em
-              tempo real com um design minimalista e metálico.
+              Controle total pelo app. Ajuste limites, bloqueie temporariamente e acompanhe cada compra em tempo real.
             </p>
 
             <ul className="mt-8 divide-y divide-white/10 border-t border-white/10">
@@ -77,7 +150,7 @@ export default function CardSection() {
 
           {/* Faithful Nubank Card visual matching the 3D card */}
           <div ref={cardRef} className="order-1 lg:order-2 flex justify-center">
-            <div className="relative w-full max-w-[440px] aspect-[1.586/1] rounded-[20px] p-7 sm:p-8 flex flex-col justify-between overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.55)] border border-white/15 bg-[linear-gradient(135deg,#820AD1_0%,#9D25F0_55%,#580591_100%)]">
+            <div className="card-inner relative w-full max-w-[440px] aspect-[1.586/1] rounded-[20px] p-7 sm:p-8 flex flex-col justify-between overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.55)] border border-white/15 bg-[linear-gradient(135deg,#820AD1_0%,#aa68ff_50%,#490b75_100%)]">
               {/* Subtle metallic sheen */}
               <div
                 className="absolute inset-0 pointer-events-none"
@@ -133,8 +206,8 @@ export default function CardSection() {
                 </svg>
               </div>
 
-              {/* Bottom row: nu logo & cardholder name */}
-              <div className="relative space-y-2.5">
+              {/* Bottom row: nu logo */}
+              <div className="space-y-2.5">
                 <svg
                   width="58"
                   height="34"
@@ -155,9 +228,6 @@ export default function CardSection() {
                     strokeLinecap="round"
                   />
                 </svg>
-                <p className="text-[11px] sm:text-xs font-medium tracking-[0.2em] text-white/80">
-                  ALEXANDRE M SILVA
-                </p>
               </div>
             </div>
           </div>

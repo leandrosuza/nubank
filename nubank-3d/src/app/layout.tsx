@@ -31,7 +31,7 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#0e0517] text-[#fafafa]">
+      <body className="min-h-full flex flex-col bg-[#09060D] text-[#fafafa]">
         {children}
       </body>
     </html>
