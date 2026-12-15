@@ -4,65 +4,76 @@ import { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { useInView } from 'react-intersection-observer';
 
+const STATS = [
+  { value: 'R$ 0', label: 'Anuidade e manutenção mensal' },
+  { value: '24/7', label: 'Pix instantâneo e atendimento humano' },
+  { value: '100%', label: 'Controle pelo app, sem agências' },
+];
+
 export default function Freedom() {
-  const { ref, inView } = useInView({ threshold: 0.3 });
+  const { ref, inView } = useInView({ threshold: 0.25, triggerOnce: true });
   const contentRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (inView) {
-      if (contentRef.current) {
-        gsap.fromTo(
-          contentRef.current,
-          { x: -60, opacity: 0 },
-          { x: 0, opacity: 1, duration: 1, ease: 'power3.out' }
-        );
-      }
-      if (statsRef.current) {
-        gsap.fromTo(
-          statsRef.current.children,
-          { y: 40, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: 'power3.out', delay: 0.2 }
-        );
-      }
+    if (!inView) return;
+    if (contentRef.current) {
+      gsap.fromTo(
+        contentRef.current,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }
+    if (statsRef.current) {
+      gsap.fromTo(
+        statsRef.current.children,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.1,
+          ease: 'power3.out',
+          delay: 0.12,
+          clearProps: 'transform,opacity',
+        }
+      );
     }
   }, [inView]);
 
   return (
-    <section 
+    <section
       id="freedom"
       ref={ref}
-      data-enter
-      className="relative w-full h-screen flex items-center bg-[#09060D]"
+      className="relative w-full py-24 md:py-32 bg-[#0e0517] border-t border-white/5"
     >
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-center">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-24 items-start">
           <div ref={contentRef}>
-            <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[0.95]">
-              Sem<br />
-              <span className="text-[#820AD1]">anuidade.</span>
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-white leading-[1.05]">
+              Sem <span className="text-[#a855f7]">anuidade.</span>
             </h2>
-            
-            <p className="text-xl text-gray-400 leading-relaxed font-light">
-              Conta digital sem custo mensal. Sem letras miúdas. Sem complicações.
+
+            <p className="mt-5 text-base md:text-lg text-neutral-300 leading-relaxed max-w-md">
+              Conta digital sem custo mensal. Sem tarifas escondidas e com
+              transparência total desde o primeiro dia.
             </p>
           </div>
 
-          <div ref={statsRef} className="space-y-12">
-            <div className="border-t border-white/10 pt-6">
-              <div className="text-5xl font-bold text-white mb-2">R$ 0</div>
-              <div className="text-gray-500 text-lg">Mensal</div>
-            </div>
-            
-            <div className="border-t border-white/10 pt-6">
-              <div className="text-5xl font-bold text-white mb-2">24/7</div>
-              <div className="text-gray-500 text-lg">Pix instantâneo</div>
-            </div>
-            
-            <div className="border-t border-white/10 pt-6">
-              <div className="text-5xl font-bold text-white mb-2">100%</div>
-              <div className="text-gray-500 text-lg">Digital</div>
-            </div>
+          <div ref={statsRef} className="divide-y divide-white/10 border-t border-b border-white/10">
+            {STATS.map((stat) => (
+              <div
+                key={stat.value}
+                className="py-7 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+              >
+                <div className="text-4xl md:text-5xl font-semibold text-white tabular-nums tracking-tight">
+                  {stat.value}
+                </div>
+                <div className="text-sm md:text-base text-neutral-400">
+                  {stat.label}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

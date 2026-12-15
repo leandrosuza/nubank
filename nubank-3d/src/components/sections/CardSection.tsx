@@ -4,72 +4,160 @@ import { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { useInView } from 'react-intersection-observer';
 
+const CARD_BENEFITS = [
+  { label: 'Ajuste de limite em tempo real pelo app' },
+  { label: 'Bloqueio e desbloqueio temporário em um toque' },
+  { label: 'Notificações instantâneas a cada compra' },
+  { label: 'Cartão virtual exclusivo para compras online' },
+];
+
 export default function CardSection() {
-  const { ref, inView } = useInView({ threshold: 0.3 });
+  const { ref, inView } = useInView({ threshold: 0.25, triggerOnce: true });
   const contentRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (inView) {
-      if (contentRef.current) {
-        gsap.fromTo(
-          contentRef.current,
-          { x: -60, opacity: 0 },
-          { x: 0, opacity: 1, duration: 1, ease: 'power3.out' }
-        );
-      }
-      if (cardRef.current) {
-        gsap.fromTo(
-          cardRef.current,
-          { x: 60, opacity: 0, rotation: 10 },
-          { x: 0, opacity: 1, rotation: 0, duration: 1.2, ease: 'power3.out', delay: 0.2 }
-        );
-      }
+    if (!inView) return;
+    if (contentRef.current) {
+      gsap.fromTo(
+        contentRef.current,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }
+    if (cardRef.current) {
+      gsap.fromTo(
+        cardRef.current,
+        { y: 28, opacity: 0, rotate: 3 },
+        {
+          y: 0,
+          opacity: 1,
+          rotate: 0,
+          duration: 0.85,
+          ease: 'power3.out',
+          delay: 0.12,
+          clearProps: 'transform,opacity',
+        }
+      );
     }
   }, [inView]);
 
   return (
-    <section 
+    <section
       id="card-section"
-      ref={ref} 
-      className="relative w-full h-screen flex items-center bg-[#09060D]"
+      ref={ref}
+      className="relative w-full py-24 md:py-32 bg-[#140820] border-t border-white/5"
     >
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-center">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-24 items-center">
           <div ref={contentRef} className="order-2 lg:order-1">
-            <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[0.95]">
-              Seu cartão.<br />
-              <span className="text-[#820AD1]">Suas regras.</span>
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-white leading-[1.05]">
+              Seu cartão. <span className="text-[#a855f7]">Suas regras.</span>
             </h2>
-            
-            <p className="text-xl text-gray-400 leading-relaxed font-light mb-10">
-              Controle total. Ajuste limites, bloqueie temporariamente, acompanhe em tempo real.
+
+            <p className="mt-5 text-base md:text-lg text-neutral-300 leading-relaxed max-w-md">
+              Ajuste limites, bloqueie temporariamente e acompanhe cada compra em
+              tempo real com um design minimalista e metálico.
             </p>
 
-            <div className="space-y-5">
-              <div className="flex items-center gap-4">
-                <div className="w-2 h-2 bg-[#820AD1] rounded-full" />
-                <span className="text-white text-lg">Limite em tempo real</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="w-2 h-2 bg-[#820AD1] rounded-full" />
-                <span className="text-white text-lg">Bloqueio pelo app</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="w-2 h-2 bg-[#820AD1] rounded-full" />
-                <span className="text-white text-lg">Notificações instantâneas</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="w-2 h-2 bg-[#820AD1] rounded-full" />
-                <span className="text-white text-lg">Cartão virtual</span>
-              </div>
-            </div>
+            <ul className="mt-8 divide-y divide-white/10 border-t border-white/10">
+              {CARD_BENEFITS.map((item, idx) => (
+                <li
+                  key={item.label}
+                  className="py-4 flex items-center gap-4 text-neutral-200 text-sm md:text-base"
+                >
+                  <span className="font-mono text-xs text-purple-300 tabular-nums">
+                    0{idx + 1}.
+                  </span>
+                  <span>{item.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
+          {/* Faithful Nubank Card visual matching the 3D card */}
           <div ref={cardRef} className="order-1 lg:order-2 flex justify-center">
-            <div className="w-full max-w-md aspect-[1.586/1] bg-gradient-to-br from-[#820AD1] to-[#18002E] rounded-2xl shadow-2xl flex items-center justify-center">
-              <div className="text-white text-4xl font-bold tracking-wider">
-                NUBANK
+            <div className="relative w-full max-w-[440px] aspect-[1.586/1] rounded-[20px] p-7 sm:p-8 flex flex-col justify-between overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.55)] border border-white/15 bg-[linear-gradient(135deg,#820AD1_0%,#9D25F0_55%,#580591_100%)]">
+              {/* Subtle metallic sheen */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 45%, rgba(255,255,255,0) 70%)',
+                }}
+              />
+
+              {/* Top row: Mastercard logo */}
+              <div className="relative flex justify-end">
+                <svg
+                  width="54"
+                  height="34"
+                  viewBox="0 0 64 40"
+                  fill="none"
+                  aria-label="Mastercard"
+                >
+                  <circle cx="22" cy="20" r="18" fill="#EB001B" />
+                  <circle cx="42" cy="20" r="18" fill="#F79E1B" />
+                  <path
+                    d="M32 6.08a18 18 0 0 0 0 27.84 18 18 0 0 0 0-27.84Z"
+                    fill="#FF5F00"
+                  />
+                </svg>
+              </div>
+
+              {/* Middle row: EMV Chip + Contactless */}
+              <div className="relative flex items-center gap-4">
+                <div className="w-12 h-9 rounded-lg border border-black/30 bg-[linear-gradient(135deg,#fff5cc_0%,#e5c158_45%,#9c7c28_100%)] relative overflow-hidden">
+                  <div className="absolute inset-y-0 left-[34%] w-px bg-black/30" />
+                  <div className="absolute inset-y-0 left-[66%] w-px bg-black/30" />
+                  <div className="absolute top-[34%] left-0 w-[34%] h-px bg-black/30" />
+                  <div className="absolute top-[66%] left-0 w-[34%] h-px bg-black/30" />
+                  <div className="absolute top-[34%] right-0 w-[34%] h-px bg-black/30" />
+                  <div className="absolute top-[66%] right-0 w-[34%] h-px bg-black/30" />
+                </div>
+
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="text-white/85"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+
+              {/* Bottom row: nu logo & cardholder name */}
+              <div className="relative space-y-2.5">
+                <svg
+                  width="58"
+                  height="34"
+                  viewBox="0 0 100 60"
+                  fill="none"
+                  aria-label="Nu"
+                >
+                  <path
+                    d="M8 52V22C8 12.6112 15.6112 5 25 5C34.3888 5 42 12.6112 42 22V52"
+                    stroke="white"
+                    strokeWidth="9.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M58 8V38C58 47.3888 65.6112 55 75 55C84.3888 55 92 47.3888 92 38V8"
+                    stroke="white"
+                    strokeWidth="9.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <p className="text-[11px] sm:text-xs font-medium tracking-[0.2em] text-white/80">
+                  ALEXANDRE M SILVA
+                </p>
               </div>
             </div>
           </div>

@@ -3,162 +3,163 @@
 import { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 
+const FEATURES = [
+  {
+    index: '01',
+    title: 'Controle total em tempo real',
+    description:
+      'Acompanhe cada transação com notificações instantâneas. Defina alertas, categorize gastos e ajuste o limite direto pelo app.',
+    span: 'md:col-span-2',
+    visual: (
+      <div className="relative w-full h-36 rounded-xl bg-[#f4f1f8] border border-[#e7e0f2] p-5 flex flex-col justify-between">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-neutral-500">Fatura atual</p>
+            <p className="text-2xl font-semibold text-neutral-900 tabular-nums mt-0.5">
+              R$ 1.840,00
+            </p>
+          </div>
+          <span className="text-xs font-medium text-[#6b07ad]">
+            Limite disponível: R$ 6.160,00
+          </span>
+        </div>
+        <div className="space-y-1.5">
+          <div className="w-full h-2 bg-neutral-200 rounded-full overflow-hidden">
+            <div className="h-full w-[23%] bg-[#820AD1] rounded-full" />
+          </div>
+          <div className="flex justify-between text-xs text-neutral-500 tabular-nums">
+            <span>23% utilizado</span>
+            <span>R$ 8.000,00</span>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    index: '02',
+    title: 'Segurança sem complicações',
+    description:
+      'Bloqueio instantâneo do cartão pelo app e confirmação por biometria em todas as compras.',
+    span: 'md:col-span-1',
+    visual: (
+      <div className="relative w-full h-36 rounded-xl bg-[#f4f1f8] border border-[#e7e0f2] p-5 flex items-center justify-center">
+        <div className="w-14 h-14 rounded-2xl bg-white border border-[#e7e0f2] flex items-center justify-center">
+          <svg
+            className="w-7 h-7 text-[#820AD1]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            />
+          </svg>
+        </div>
+      </div>
+    ),
+  },
+  {
+    index: '03',
+    title: 'Tudo em um só app',
+    description:
+      'Cartão, conta digital, investimentos e seguros integrados sem taxas escondidas.',
+    span: 'md:col-span-3',
+    visual: (
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+        {[
+          { label: 'Conta digital', detail: 'Rendimento automático' },
+          { label: 'Cartão virtual', detail: 'Compras online seguras' },
+          { label: 'Caixinhas', detail: 'Metas com liquidez diária' },
+          { label: 'Pix 24h', detail: 'Transferências instantâneas' },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="rounded-xl bg-[#f4f1f8] border border-[#e7e0f2] px-4 py-3.5"
+          >
+            <p className="text-sm font-semibold text-neutral-900">{item.label}</p>
+            <p className="text-xs text-neutral-600 mt-1">{item.detail}</p>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+];
+
 export default function FeatureHighlight() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // Animate header
             gsap.fromTo(
-              '.feat-header',
-              {
-                y: 40,
-                opacity: 0
-              },
+              section.querySelectorAll('.feat-reveal'),
+              { y: 24, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 1,
-                ease: 'power3.out'
-              }
-            );
-
-            // Animate cards stagger
-            gsap.fromTo(
-              '.feat-card',
-              {
-                y: 60,
-                opacity: 0,
-                scale: 0.95
-              },
-              {
-                y: 0,
-                opacity: 1,
-                scale: 1,
-                duration: 0.9,
-                stagger: 0.15,
+                duration: 0.7,
+                stagger: 0.08,
                 ease: 'power3.out',
-                delay: 0.2
+                clearProps: 'transform,opacity',
               }
             );
+            observer.disconnect();
           }
         });
       },
       { threshold: 0.15 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
+    observer.observe(section);
     return () => observer.disconnect();
   }, []);
 
-  const features = [
-    {
-      title: 'Controle total em tempo real',
-      description: 'Acompanhe cada transação com notificações instantâneas. Seus gastos, suas regras.',
-      gradient: 'from-purple-500 to-pink-500',
-      visual: (
-        <div className="relative w-full h-32">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg" />
-          <div className="absolute top-4 left-4 w-12 h-8 bg-white/80 rounded-md shadow-sm" />
-          <div className="absolute top-4 right-4 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <div className="absolute bottom-4 left-4 right-4 h-2 bg-white/60 rounded-full" />
-          <div className="absolute bottom-4 left-4 w-1/2 h-2 bg-[#820AD1] rounded-full" />
-        </div>
-      )
-    },
-    {
-      title: 'Segurança sem complicações',
-      description: 'Bloqueio instantâneo do cartão pelo app. Compras seguras com confirmação por biometria.',
-      gradient: 'from-purple-600 to-indigo-600',
-      visual: (
-        <div className="relative w-full h-32">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-indigo-600/20 rounded-lg" />
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-white/90 rounded-full shadow-lg flex items-center justify-center">
-            <svg className="w-8 h-8 text-[#820AD1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <div className="absolute top-4 left-4 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-          <div className="absolute top-4 right-4 w-2 h-2 bg-green-500 rounded-full animate-pulse delay-100" />
-        </div>
-      )
-    },
-    {
-      title: 'Tudo em um só app',
-      description: 'Cartão, conta, investimentos e seguros. Tudo integrado, simples e sem taxas escondidas.',
-      gradient: 'from-pink-500 to-rose-500',
-      visual: (
-        <div className="relative w-full h-32">
-          <div className="absolute inset-0 bg-gradient-to-br from-pink-500/20 to-rose-500/20 rounded-lg" />
-          <div className="absolute top-4 left-4 right-4 h-10 bg-white/80 rounded-lg shadow-sm flex items-center justify-center gap-2">
-            <div className="w-6 h-6 bg-[#820AD1] rounded-md" />
-            <div className="flex-1 h-2 bg-gray-300 rounded-full" />
-          </div>
-          <div className="absolute bottom-4 left-4 right-4 grid grid-cols-3 gap-2">
-            <div className="h-8 bg-white/70 rounded-lg" />
-            <div className="h-8 bg-white/70 rounded-lg" />
-            <div className="h-8 bg-white/70 rounded-lg" />
-          </div>
-        </div>
-      )
-    }
-  ];
-
   return (
     <section
+      id="features"
       ref={sectionRef}
-      className="relative w-full py-32 bg-[#FAFAFA]"
+      className="relative w-full py-24 md:py-32 bg-[#fafafa] text-neutral-900"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         {/* Header */}
-        <div className="feat-header text-center mb-20 max-w-3xl mx-auto">
-          <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            Feito para simplificar
+        <div className="feat-reveal max-w-2xl mb-14 md:mb-16">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-neutral-900 leading-[1.1]">
+            Feito para simplificar a sua vida financeira
           </h2>
-          <p className="text-xl text-gray-600 leading-relaxed">
-            Bancário sem burocracia. Tudo que você precisa em um app que se adapta ao seu jeito de viver.
+          <p className="mt-4 text-base md:text-lg text-neutral-600 leading-relaxed">
+            Sem burocracia, sem letras miúdas. Tudo que você precisa em um só lugar,
+            com clareza em cada movimentação.
           </p>
         </div>
 
-        {/* Cards Grid */}
-        <div
-          ref={cardsRef}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
-        >
-          {features.map((feature, index) => (
+        {/* Asymmetric bento grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {FEATURES.map((feature) => (
             <article
-              key={index}
-              className="feat-card group relative bg-white rounded-3xl p-8 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-100"
+              key={feature.index}
+              className={`feat-reveal ${feature.span} bg-white rounded-2xl p-6 md:p-8 border border-neutral-200 flex flex-col justify-between gap-6`}
             >
-              {/* Visual Panel */}
-              <div className="relative mb-6 overflow-hidden rounded-2xl bg-gray-50">
-                {feature.visual}
-                <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500`} />
-              </div>
-
-              {/* Content */}
-              <div className="relative">
-                <h3 className="text-xl font-semibold text-gray-900 mb-3 leading-tight">
+              <div>
+                <span className="text-xs font-mono text-neutral-500 tabular-nums">
+                  {feature.index}.
+                </span>
+                <h3 className="mt-2 text-xl md:text-2xl font-semibold text-neutral-900 leading-tight">
                   {feature.title}
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="mt-2.5 text-sm md:text-base text-neutral-600 leading-relaxed max-w-prose">
                   {feature.description}
                 </p>
               </div>
-
-              {/* Hover accent */}
-              <div className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r ${feature.gradient} transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 rounded-b-3xl`} />
+              {feature.visual}
             </article>
           ))}
         </div>

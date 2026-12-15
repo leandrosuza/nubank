@@ -1,0 +1,17 @@
+{
+  "name": "nubank",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "nubank-3d"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=nubank-3d",
+    "build": "npm run build --workspace=nubank-3d",
+    "start": "npm run start --workspace=nubank-3d",
+    "lint": "npm run lint --workspace=nubank-3d"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
+  }
+}

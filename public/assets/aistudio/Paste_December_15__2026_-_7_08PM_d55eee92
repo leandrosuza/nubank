@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nubank 3D Interactive Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0e0517;
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            touch-action: none;
+        }
+        /* Efeito Glassmorphism suave para os controles */
+        .glass-panel {
+            background: rgba(24, 11, 38, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        .tier-btn {
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tier-btn.active {
+            background: rgba(130, 10, 209, 0.45);
+            border-color: #b54cff;
+            box-shadow: 0 0 20px rgba(130, 10, 209, 0.4);
+        }
+        .action-btn {
+            transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        /* Brilho de fundo sutil */
+        .ambient-glow {
+            position: fixed;
+            width: 60vw;
+            height: 60vw;
+            max-width: 700px;
+            max-height: 700px;
+            background: radial-gradient(circle, rgba(130, 10, 209, 0.24) 0%, rgba(14, 5, 23, 0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Brilho ambiente dinâmico -->
+    <div id="ambient-glow" class="ambient-glow"></div>
+
+    <!-- Container do Canvas 3D -->
+    <div id="canvas-container"></div>
+
+    <!-- Interface UI Minimalista sobreposta -->
+    <div class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-4 sm:p-8">
+        
+        <!-- Cabeçalho Superior -->
+        <header class="flex items-center justify-between w-full max-w-6xl mx-auto">
+            <div class="flex items-center gap-3 pointer-events-auto">
+                <div class="w-10 h-10 rounded-2xl bg-[#820AD1] flex items-center justify-center shadow-lg shadow-purple-900/50 border border-purple-400/30">
+                    <!-- Logo geométrico estilizado -->
+                    <svg width="22" height="14" viewBox="0 0 36 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 20V8.5C2 4.91015 4.91015 2 8.5 2C12.0899 2 15 4.91015 15 8.5V20" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M21 2V13.5C21 17.0899 23.9101 20 27.5 20C31.0899 20 34 17.0899 34 13.5V2" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white leading-tight">Cartão 3D Interativo</h1>
+                    <p id="tier-subtitle" class="text-xs text-purple-200/70">Edição Clássica • Acabamento Metálico</p>
+                </div>
+            </div>
+
+            <!-- Dica de interação -->
+            <div class="hidden md:flex items-center gap-2 glass-panel px-4 py-2 rounded-full text-xs text-purple-200/80">
+                <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                <span>Arraste para girar • Role para zoom • Clique duplo para virar</span>
+            </div>
+        </header>
+
+        <!-- Painel de Controles Inferior -->
+        <footer class="w-full max-w-2xl mx-auto flex flex-col items-center gap-3 pointer-events-auto">
+            
+            <!-- Seletor de Modelos (Tiers) -->
+            <div class="glass-panel p-1.5 rounded-2xl flex items-center gap-1.5 w-full sm:w-auto justify-center">
+                <button data-tier="classic" class="tier-btn active flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-transparent flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-3 h-3 rounded-full bg-[#820AD1] border border-white/40"></span>
+                    <span>Roxo Clássico</span>
+                </button>
+                <button data-tier="ultraviolet" class="tier-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-transparent flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-3 h-3 rounded-full bg-[#241336] border border-purple-400/60"></span>
+                    <span>Ultravioleta</span>
+                </button>
+                <button data-tier="platinum" class="tier-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-transparent flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-3 h-3 rounded-full bg-[#4e1878] border border-fuchsia-300/60"></span>
+                    <span>Rewards</span>
+                </button>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button id="btn-flip" class="action-btn glass-panel hover:bg-purple-800/40 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Virar Cartão</span>
+                </button>
+
+                <button id="btn-autorotate" class="action-btn glass-panel hover:bg-purple-800/40 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-2 cursor-pointer">
+                    <span id="rotate-indicator" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="rotate-label">Rotação Auto: ON</span>
+                </button>
+
+                <button id="btn-reset" class="action-btn glass-panel hover:bg-purple-800/40 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-purple-200 cursor-pointer" title="Centralizar Câmera">
+                    Resetar
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Configuração e Variáveis Globais da Cena 3D
+         */
+        let scene, camera, renderer;
+        let cardGroup, cardMesh, floatingGroup;
+        let frontMaterial, backMaterial, edgeMaterial;
+        let rimLight1, rimLight2, spotLight;
+
+        // Estado da interação e animação
+        const state = {
+            isDragging: false,
+            previousMouse: { x: 0, y: 0 },
+            targetRotation: { x: 0.12, y: -0.35 },
+            currentRotation: { x: 0.12, y: -0.35 },
+            targetFlipY: 0,
+            currentFlipY: 0,
+            isFlipped: false,
+            autoRotate: true,
+            targetZoom: 6.2,
+            currentZoom: 6.2,
+            currentTier: 'classic',
+            pinchDistance: 0
+        };
+
+        // Definições dos temas dos cartões
+        const CARD_TIERS = {
+            classic: {
+                name: 'Edição Clássica • Acabamento Metálico',
+                bgPrimary: '#820AD1',
+                bgSecondary: '#580591',
+                bgAccent: '#9D25F0',
+                metalness: 0.55,
+                roughness: 0.24,
+                clearcoat: 0.85,
+                chipColor: '#e5c158',
+                textColor: '#ffffff',
+                subTextColor: 'rgba(255,255,255,0.75)',
+                glowColor: 'rgba(130, 10, 209, 0.28)',
+                showNumberOnFront: false,
+                badge: 'gold'
+            },
+            ultraviolet: {
+                name: 'Ultravioleta • Metal Escovado Escuro',
+                bgPrimary: '#190f24',
+                bgSecondary: '#0c0612',
+                bgAccent: '#381d54',
+                metalness: 0.88,
+                roughness: 0.22,
+                clearcoat: 0.95,
+                chipColor: '#c4b5d6',
+                textColor: '#f3e8ff',
+                subTextColor: 'rgba(216, 180, 254, 0.65)',
+                glowColor: 'rgba(168, 85, 247, 0.22)',
+                showNumberOnFront: false,
+                badge: 'black'
+            },
+            platinum: {
+                name: 'Rewards • Roxo Profundo Iridescente',
+                bgPrimary: '#4b0d7a',
+                bgSecondary: '#270542',
+                bgAccent: '#7c1cc4',
+                metalness: 0.72,
+                roughness: 0.18,
+                clearcoat: 1.0,
+                chipColor: '#d8dee9',
+                textColor: '#ffffff',
+                subTextColor: 'rgba(255,255,255,0.8)',
+                glowColor: 'rgba(192, 38, 211, 0.25)',
+                showNumberOnFront: false,
+                badge: 'platinum'
+            }
+        };
+
+        /**
+         * Inicializa toda a cena Three.js após o carregamento da janela
+         */
+        window.onload = function () {
+            try {
+                initScene();
+                createLights();
+                createCard();
+                createFloatingAccents();
+                setupEvents();
+                animate();
+            } catch (error) {
+                console.error("Erro ao inicializar a cena 3D:", error);
+            }
+        };
+
+        /**
+         * Configuração básica de Cena, Câmera e Renderizador WebGL
+         */
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0e0517, 0.045);
+
+            const aspect = window.innerWidth / window.innerHeight;
+            camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
+            
+            // Ajusta distância inicial em telas menores (mobile)
+            if (aspect < 0.75) {
+                state.targetZoom = 8.4;
+                state.currentZoom = 8.4;
+            }
+            camera.position.set(0, 0, state.currentZoom);
+
+            renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true,
+                powerPreference: "high-performance"
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.25;
+
+            container.appendChild(renderer.domElement);
+        }
+
+        /**
+         * Iluminação de estúdio com luzes de recorte (Rim Lights) e reflexos especulares
+         */
+        function createLights() {
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+            scene.add(ambientLight);
+
+            // Luz principal frontal superior
+            spotLight = new THREE.DirectionalLight(0xffffff, 1.35);
+            spotLight.position.set(4, 6, 7);
+            scene.add(spotLight);
+
+            // Luz de contorno roxa vibrante (Rim Light 1)
+            rimLight1 = new THREE.PointLight(0xb84dff, 2.2, 20);
+            rimLight1.position.set(-5, 3, -3);
+            scene.add(rimLight1);
+
+            // Luz de contorno magenta/azul suave (Rim Light 2)
+            rimLight2 = new THREE.PointLight(0x6d28d9, 1.8, 20);
+            rimLight2.position.set(5, -4, 3);
+            scene.add(rimLight2);
+
+            // Luz de preenchimento inferior para realçar chanfros metálicos
+            const fillLight = new THREE.DirectionalLight(0xe9d5ff, 0.5);
+            fillLight.position.set(-3, -5, 4);
+            scene.add(fillLight);
+        }
+
+        /**
+         * Gera a textura procedural em alta resolução da FRENTE do cartão
+         */
+        function generateFrontTexture(tierKey) {
+            const tier = CARD_TIERS[tierKey];
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 646; // Proporção padrão ISO/IEC 7810 ID-1 (85.6mm x 53.98mm)
+            const ctx = canvas.getContext('2d');
+
+            // 1. Gradiente base metálico
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, tier.bgPrimary);
+            grad.addColorStop(0.55, tier.bgAccent);
+            grad.addColorStop(1, tier.bgSecondary);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Textura sutil de metal escovado / micro-linhas
+            ctx.save();
+            ctx.globalAlpha = tierKey === 'ultraviolet' ? 0.09 : 0.04;
+            for (let y = 0; y < canvas.height; y += 2) {
+                ctx.fillStyle = y % 4 === 0 ? '#ffffff' : '#000000';
+                ctx.fillRect(0, y, canvas.width, 1);
+            }
+            ctx.restore();
+
+            // 3. Reflexo diagonal suave
+            const sheen = ctx.createLinearGradient(0, 0, canvas.width * 0.8, canvas.height * 0.8);
+            sheen.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+            sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0.02)');
+            sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 4. Chip EMV Metálico Realista
+            drawEMVChip(ctx, 115, 215, 112, 86, tier.chipColor);
+
+            // 5. Ícone Contactless (Pagamento por aproximação)
+            drawContactlessIcon(ctx, 265, 258, tier.textColor);
+
+            // 6. Logo geométrico estilizado "nu" (Canto inferior esquerdo)
+            drawNuLogo(ctx, 115, 455, 1.38, tier.textColor);
+
+            // 7. Nome do titular minimalista
+            ctx.fillStyle = tier.subTextColor;
+            ctx.font = '500 26px Inter, sans-serif';
+            ctx.letterSpacing = '3px';
+            ctx.fillText('ALEXANDRE M SILVA', 115, 578);
+
+            // 8. Bandeira Mastercard (Círculos sobrepostos no canto superior direito)
+            drawMastercardLogo(ctx, 845, 125, tierKey === 'ultraviolet');
+
+            // 9. Selo discreto Ultravioleta ou Platinum no topo esquerdo
+            if (tierKey === 'ultraviolet') {
+                ctx.fillStyle = 'rgba(216, 180, 254, 0.65)';
+                ctx.font = '600 18px Inter, sans-serif';
+                ctx.fillText('ULTRAVIOLETA', 115, 95);
+            } else if (tierKey === 'platinum') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.font = '600 18px Inter, sans-serif';
+                ctx.fillText('REWARDS', 115, 95);
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            return texture;
+        }
+
+        /**
+         * Gera a textura procedural em alta resolução do VERSO do cartão
+         */
+        function generateBackTexture(tierKey) {
+            const tier = CARD_TIERS[tierKey];
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 646;
+            const ctx = canvas.getContext('2d');
+
+            // Fundo gradiente harmonizado
+            const grad = ctx.createLinearGradient(canvas.width, 0, 0, canvas.height);
+            grad.addColorStop(0, tier.bgSecondary);
+            grad.addColorStop(0.5, tier.bgPrimary);
+            grad.addColorStop(1, tier.bgSecondary);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Textura metálica
+            ctx.save();
+            ctx.globalAlpha = 0.05;
+            for (let y = 0; y < canvas.height; y += 2) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, y, canvas.width, 1);
+            }
+            ctx.restore();
+
+            // Tarja magnética escura
+            const magGrad = ctx.createLinearGradient(0, 65, 0, 165);
+            magGrad.addColorStop(0, '#09040d');
+            magGrad.addColorStop(0.5, '#1c1424');
+            magGrad.addColorStop(1, '#07030a');
+            ctx.fillStyle = magGrad;
+            ctx.fillRect(0, 65, canvas.width, 102);
+
+            // Faixa de assinatura e código CVV
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.beginPath();
+            ctx.roundRect(75, 215, 540, 64, 8);
+            ctx.fill();
+
+            // Linhas de segurança na faixa
+            ctx.strokeStyle = 'rgba(130, 10, 209, 0.25)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 6; i++) {
+                ctx.beginPath();
+                ctx.moveTo(90, 227 + i * 8);
+                ctx.lineTo(490, 227 + i * 8);
+                ctx.stroke();
+            }
+
+            // Box do CVV
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(520, 221, 86, 52, 6);
+            ctx.fill();
+
+            ctx.fillStyle = '#180b26';
+            ctx.font = 'italic 700 24px Inter, sans-serif';
+            ctx.fillText('842', 540, 255);
+
+            // Número do cartão estilizado e validade no verso (design moderno minimalista)
+            ctx.fillStyle = tier.textColor;
+            ctx.font = '500 28px monospace';
+            ctx.fillText('5390  ••••  ••••  9042', 75, 365);
+
+            ctx.fillStyle = tier.subTextColor;
+            ctx.font = '500 16px Inter, sans-serif';
+            ctx.fillText('VALIDADE', 75, 415);
+            ctx.fillText('CVV', 225, 415);
+
+            ctx.fillStyle = tier.textColor;
+            ctx.font = '600 22px Inter, sans-serif';
+            ctx.fillText('09/31', 75, 445);
+            ctx.fillText('842', 225, 445);
+
+            // Selo Cirrus / Holograma prateado
+            const holoGrad = ctx.createRadialGradient(845, 480, 5, 845, 480, 55);
+            holoGrad.addColorStop(0, '#e2e8f0');
+            holoGrad.addColorStop(0.5, '#94a3b8');
+            holoGrad.addColorStop(1, '#475569');
+            ctx.fillStyle = holoGrad;
+            ctx.beginPath();
+            ctx.ellipse(845, 480, 56, 36, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Texto institucional discreto
+            ctx.fillStyle = tier.subTextColor;
+            ctx.font = '400 14px Inter, sans-serif';
+            ctx.fillText('Emitido por Nu Pagamentos S.A. • Atendimento 24h: 0800 608 6236', 75, 575);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            return texture;
+        }
+
+        /**
+         * Desenha o chip EMV com contatos gravados
+         */
+        function drawEMVChip(ctx, x, y, w, h, baseColor) {
+            ctx.save();
+            const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+            grad.addColorStop(0, '#fff5cc');
+            grad.addColorStop(0.4, baseColor);
+            grad.addColorStop(1, '#9c7c28');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 14);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Trilhas internas do chip
+            ctx.beginPath();
+            ctx.moveTo(x + w * 0.35, y);
+            ctx.lineTo(x + w * 0.35, y + h);
+            ctx.moveTo(x + w * 0.65, y);
+            ctx.lineTo(x + w * 0.65, y + h);
+            ctx.moveTo(x, y + h * 0.35);
+            ctx.lineTo(x + w * 0.35, y + h * 0.35);
+            ctx.moveTo(x, y + h * 0.65);
+            ctx.lineTo(x + w * 0.35, y + h * 0.65);
+            ctx.moveTo(x + w * 0.65, y + h * 0.35);
+            ctx.lineTo(x + w, y + h * 0.35);
+            ctx.moveTo(x + w * 0.65, y + h * 0.65);
+            ctx.lineTo(x + w, y + h * 0.65);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * Desenha as ondas de pagamento por aproximação (Contactless)
+         */
+        function drawContactlessIcon(ctx, cx, cy, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.85;
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+
+            for (let i = 1; i <= 4; i++) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, i * 11, -Math.PI * 0.28, Math.PI * 0.28);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Desenha o logotipo geométrico estilizado "nu"
+         */
+        function drawNuLogo(ctx, x, y, scale, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 10;
+            ctx.lineCap = 'round';
+
+            // Letra 'n'
+            ctx.beginPath();
+            ctx.moveTo(0, 52);
+            ctx.lineTo(0, 20);
+            ctx.arc(19, 20, 19, Math.PI, 0, false);
+            ctx.lineTo(38, 52);
+            ctx.stroke();
+
+            // Letra 'u'
+            ctx.beginPath();
+            ctx.moveTo(56, 2);
+            ctx.lineTo(56, 34);
+            ctx.arc(75, 34, 19, Math.PI, 0, true);
+            ctx.lineTo(94, 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        /**
+         * Desenha os círculos sobrepostos estilo Mastercard
+         */
+        function drawMastercardLogo(ctx, cx, cy, monochrome) {
+            ctx.save();
+            const r = 38;
+            const offset = 23;
+
+            if (monochrome) {
+                // Estilo prateado/metálico para o Ultravioleta
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+                ctx.beginPath();
+                ctx.arc(cx - offset, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+                ctx.beginPath();
+                ctx.arc(cx + offset, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Círculo Vermelho
+                ctx.fillStyle = '#EB001B';
+                ctx.beginPath();
+                ctx.arc(cx - offset, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Círculo Amarelo/Laranja
+                ctx.fillStyle = '#F79E1B';
+                ctx.beginPath();
+                ctx.arc(cx + offset, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Interseção Laranja
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx - offset, cy, r, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.fillStyle = '#FF5F00';
+                ctx.beginPath();
+                ctx.arc(cx + offset, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Cria a geometria 3D do cartão com cantos arredondados e espessura realista
+         */
+        function createRoundedCardGeometry(width, height, radius, depth) {
+            const shape = new THREE.Shape();
+            const x = -width / 2;
+            const y = -height / 2;
+
+            shape.moveTo(x + radius, y);
+            shape.lineTo(x + width - radius, y);
+            shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+            shape.lineTo(x + width, y + height - radius);
+            shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            shape.lineTo(x + radius, y + height);
+            shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+            shape.lineTo(x, y + radius);
+            shape.quadraticCurveTo(x, y, x + radius, y);
+
+            const extrudeSettings = {
+                depth: depth,
+                bevelEnabled: true,
+                bevelSegments: 4,
+                steps: 1,
+                bevelSize: 0.015,
+                bevelThickness: 0.015,
+                curveSegments: 24
+            };
+
+            const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+            geometry.center();
+            return geometry;
+        }
+
+        /**
+         * Monta o cartão 3D combinando o corpo metálico e os planos texturizados de frente e verso
+         */
+        function createCard() {
+            cardGroup = new THREE.Group();
+            scene.add(cardGroup);
+
+            const width = 3.42;
+            const height = 2.16;
+            const radius = 0.16;
+            const depth = 0.036;
+
+            const tier = CARD_TIERS[state.currentTier];
+
+            // Corpo metálico chanfrado (bordas)
+            const bodyGeometry = createRoundedCardGeometry(width, height, radius, depth);
+            edgeMaterial = new THREE.MeshPhysicalMaterial({
+                color: new THREE.Color(tier.bgPrimary),
+                metalness: 0.85,
+                roughness: 0.2,
+                clearcoat: 1.0
+            });
+            cardMesh = new THREE.Mesh(bodyGeometry, edgeMaterial);
+            cardGroup.add(cardMesh);
+
+            // Geometria plana arredondada para frente e verso sem distorção UV
+            const faceShape = new THREE.Shape();
+            const fx = -width / 2;
+            const fy = -height / 2;
+            faceShape.moveTo(fx + radius, fy);
+            faceShape.lineTo(fx + width - radius, fy);
+            faceShape.quadraticCurveTo(fx + width, fy, fx + width, fy + radius);
+            faceShape.lineTo(fx + width, fy + height - radius);
+            faceShape.quadraticCurveTo(fx + width, fy + height, fx + width - radius, fy + height);
+            faceShape.lineTo(fx + radius, fy + height);
+            faceShape.quadraticCurveTo(fx, fy + height, fx, fy + height - radius);
+            faceShape.lineTo(fx, fy + radius);
+            faceShape.quadraticCurveTo(fx, fy, fx + radius, fy);
+
+            const faceGeometry = new THREE.ShapeGeometry(faceShape, 24);
+            
+            // Normaliza UVs de 0 a 1 para o ShapeGeometry
+            const pos = faceGeometry.attributes.position;
+            const uvs = faceGeometry.attributes.uv;
+            for (let i = 0; i < pos.count; i++) {
+                const u = (pos.getX(i) + width / 2) / width;
+                const v = (pos.getY(i) + height / 2) / height;
+                uvs.setXY(i, u, v);
+            }
+
+            // Material da Frente
+            frontMaterial = new THREE.MeshPhysicalMaterial({
+                map: generateFrontTexture(state.currentTier),
+                metalness: tier.metalness,
+                roughness: tier.roughness,
+                clearcoat: tier.clearcoat,
+                clearcoatRoughness: 0.12
+            });
+
+            const frontFace = new THREE.Mesh(faceGeometry, frontMaterial);
+            frontFace.position.z = depth / 2 + 0.016;
+            cardGroup.add(frontFace);
+
+            // Material do Verso
+            backMaterial = new THREE.MeshPhysicalMaterial({
+                map: generateBackTexture(state.currentTier),
+                metalness: tier.metalness,
+                roughness: tier.roughness,
+                clearcoat: tier.clearcoat,
+                clearcoatRoughness: 0.12
+            });
+
+            const backFace = new THREE.Mesh(faceGeometry, backMaterial);
+            backFace.rotation.y = Math.PI;
+            backFace.position.z = -(depth / 2 + 0.016);
+            cardGroup.add(backFace);
+        }
+
+        /**
+         * Cria anéis translúcidos e esferas flutuantes ao redor do cartão
+         */
+        function createFloatingAccents() {
+            floatingGroup = new THREE.Group();
+            scene.add(floatingGroup);
+
+            const glassMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0xa855f7,
+                metalness: 0.1,
+                roughness: 0.1,
+                transmission: 0.75,
+                transparent: true,
+                opacity: 0.65,
+                ior: 1.45
+            });
+
+            // Anel orbital fino atrás do cartão
+            const ringGeo1 = new THREE.TorusGeometry(2.65, 0.014, 16, 100);
+            const ring1 = new THREE.Mesh(ringGeo1, glassMaterial);
+            ring1.rotation.set(Math.PI * 0.38, Math.PI * 0.15, 0);
+            floatingGroup.add(ring1);
+
+            const ringGeo2 = new THREE.TorusGeometry(3.2, 0.009, 16, 100);
+            const ring2 = new THREE.Mesh(ringGeo2, glassMaterial);
+            ring2.rotation.set(-Math.PI * 0.25, -Math.PI * 0.2, 0);
+            floatingGroup.add(ring2);
+
+            // Esferas e cápsulas minimalistas flutuando
+            const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
+            const items = [
+                { pos: [-2.6, 1.4, -1.2], scale: 0.16, speed: 1.1 },
+                { pos: [2.7, -1.2, -0.8], scale: 0.22, speed: 0.9 },
+                { pos: [-2.1, -1.6, 0.6], scale: 0.09, speed: 1.4 },
+                { pos: [2.2, 1.5, -1.5], scale: 0.12, speed: 1.2 },
+                { pos: [0.4, 2.2, -1.8], scale: 0.08, speed: 0.8 }
+            ];
+
+            items.forEach((item) => {
+                const mesh = new THREE.Mesh(sphereGeo, glassMaterial);
+                mesh.position.set(...item.pos);
+                mesh.scale.setScalar(item.scale);
+                mesh.userData = {
+                    baseY: item.pos[1],
+                    speed: item.speed,
+                    phase: Math.random() * Math.PI * 2
+                };
+                floatingGroup.add(mesh);
+            });
+        }
+
+        /**
+         * Atualiza o tema visual do cartão (Clássico, Ultravioleta, Rewards)
+         */
+        function switchTier(tierKey) {
+            if (!CARD_TIERS[tierKey] || state.currentTier === tierKey) return;
+            state.currentTier = tierKey;
+            const tier = CARD_TIERS[tierKey];
+
+            // Atualiza texturas e propriedades PBR
+            frontMaterial.map.dispose();
+            backMaterial.map.dispose();
+
+            frontMaterial.map = generateFrontTexture(tierKey);
+            frontMaterial.metalness = tier.metalness;
+            frontMaterial.roughness = tier.roughness;
+            frontMaterial.clearcoat = tier.clearcoat;
+            frontMaterial.needsUpdate = true;
+
+            backMaterial.map = generateBackTexture(tierKey);
+            backMaterial.metalness = tier.metalness;
+            backMaterial.roughness = tier.roughness;
+            backMaterial.clearcoat = tier.clearcoat;
+            backMaterial.needsUpdate = true;
+
+            edgeMaterial.color.set(tier.bgPrimary);
+
+            // Atualiza UI e brilho ambiente
+            document.getElementById('tier-subtitle').textContent = tier.name;
+            document.getElementById('ambient-glow').style.background =
+                `radial-gradient(circle, ${tier.glowColor} 0%, rgba(14, 5, 23, 0) 70%)`;
+
+            document.querySelectorAll('.tier-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tier === tierKey);
+            });
+        }
+
+        /**
+         * Dispara a animação suave de 180 graus para ver o verso ou frente
+         */
+        function triggerFlip() {
+            state.isFlipped = !state.isFlipped;
+            state.targetFlipY = state.isFlipped ? Math.PI : 0;
+        }
+
+        /**
+         * Configura eventos de Mouse, Touch, Scroll e Botões da Interface
+         */
+        function setupEvents() {
+            const container = document.getElementById('canvas-container');
+
+            // Mouse Down / Move / Up
+            container.addEventListener('mousedown', (e) => {
+                state.isDragging = true;
+                state.previousMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!state.isDragging) return;
+                const deltaX = e.clientX - state.previousMouse.x;
+                const deltaY = e.clientY - state.previousMouse.y;
+
+                state.targetRotation.y += deltaX * 0.0085;
+                state.targetRotation.x += deltaY * 0.0085;
+                state.targetRotation.x = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, state.targetRotation.x));
+
+                state.previousMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mouseup', () => {
+                state.isDragging = false;
+            });
+
+            // Duplo clique para virar o cartão
+            container.addEventListener('dblclick', triggerFlip);
+
+            // Zoom com roda do mouse
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                state.targetZoom += e.deltaY * 0.004;
+                state.targetZoom = Math.max(3.8, Math.min(10.5, state.targetZoom));
+            }, { passive: false });
+
+            // Touch Events (Arrastar e Pinça para Zoom)
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    state.isDragging = true;
+                    state.previousMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2) {
+                    state.isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    state.pinchDistance = Math.hypot(dx, dy);
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && state.isDragging) {
+                    const deltaX = e.touches[0].clientX - state.previousMouse.x;
+                    const deltaY = e.touches[0].clientY - state.previousMouse.y;
+
+                    state.targetRotation.y += deltaX * 0.01;
+                    state.targetRotation.x += deltaY * 0.01;
+                    state.targetRotation.x = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, state.targetRotation.x));
+
+                    state.previousMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                } else if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    const delta = state.pinchDistance - dist;
+
+                    state.targetZoom += delta * 0.015;
+                    state.targetZoom = Math.max(3.8, Math.min(10.5, state.targetZoom));
+                    state.pinchDistance = dist;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', () => {
+                state.isDragging = false;
+            });
+
+            // Botões de Seleção de Tier
+            document.querySelectorAll('.tier-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTier(btn.dataset.tier));
+            });
+
+            // Botão Virar Cartão
+            document.getElementById('btn-flip').addEventListener('click', triggerFlip);
+
+            // Botão Auto-Rotação
+            document.getElementById('btn-autorotate').addEventListener('click', () => {
+                state.autoRotate = !state.autoRotate;
+                const indicator = document.getElementById('rotate-indicator');
+                const label = document.getElementById('rotate-label');
+                if (state.autoRotate) {
+                    indicator.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    label.textContent = 'Rotação Auto: ON';
+                } else {
+                    indicator.className = 'w-2 h-2 rounded-full bg-purple-400/50';
+                    label.textContent = 'Rotação Auto: OFF';
+                }
+            });
+
+            // Botão Resetar Posição
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                state.targetRotation = { x: 0.12, y: -0.35 };
+                state.isFlipped = false;
+                state.targetFlipY = 0;
+                state.targetZoom = window.innerWidth / window.innerHeight < 0.75 ? 8.4 : 6.2;
+            });
+
+            // Redimensionamento Responsivo
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        /**
+         * Loop principal de animação (60fps com interpolação suave)
+         */
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+
+            // Flutuação vertical suave do cartão
+            if (cardGroup) {
+                cardGroup.position.y = Math.sin(elapsed * 1.6) * 0.08;
+
+                // Oscilação automática sutil quando não está arrastando
+                if (state.autoRotate && !state.isDragging) {
+                    state.targetRotation.y += 0.0045;
+                }
+
+                // Interpolação amortecida (Damping)
+                state.currentRotation.x += (state.targetRotation.x - state.currentRotation.x) * 0.08;
+                state.currentRotation.y += (state.targetRotation.y - state.currentRotation.y) * 0.08;
+                state.currentFlipY += (state.targetFlipY - state.currentFlipY) * 0.1;
+
+                cardGroup.rotation.x = state.currentRotation.x;
+                cardGroup.rotation.y = state.currentRotation.y + state.currentFlipY;
+            }
+
+            // Animação dos anéis e esferas de vidro ao redor
+            if (floatingGroup) {
+                floatingGroup.children.forEach((child, idx) => {
+                    if (idx < 2) {
+                        // Anéis orbitais
+                        child.rotation.z += (idx === 0 ? 0.002 : -0.0015);
+                    } else if (child.userData.baseY !== undefined) {
+                        // Esferas flutuantes
+                        child.position.y = child.userData.baseY + Math.sin(elapsed * child.userData.speed + child.userData.phase) * 0.18;
+                    }
+                });
+            }
+
+            // Zoom suave da câmera
+            state.currentZoom += (state.targetZoom - state.currentZoom) * 0.08;
+            camera.position.z = state.currentZoom;
+
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>
