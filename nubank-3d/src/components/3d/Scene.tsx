@@ -11,7 +11,7 @@ interface SceneProps {
 
 export default function Scene({ autoRotate = true }: SceneProps) {
   return (
-    <div className="absolute inset-0 z-0">
+    <div className="absolute inset-0 z-0 pointer-events-auto">
       <Canvas>
         <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={40} />
 

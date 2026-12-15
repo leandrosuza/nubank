@@ -52,6 +52,11 @@ export default function LoadingScreen() {
   const scale = 1 + (fadeProgress / 100) * 0.5;
   const opacity = 1 - (fadeProgress / 100);
 
+  // Calculate chip progress - only starts when card outline is ~70% complete
+  const chipProgress = progress > 70 ? ((progress - 70) / 30) * 100 : 0;
+  // Calculate contactless progress - only starts when card outline is ~80% complete
+  const contactlessProgress = progress > 80 ? ((progress - 80) / 20) * 100 : 0;
+
   return (
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#09060D]"
@@ -78,7 +83,7 @@ export default function LoadingScreen() {
           className="transition-all duration-300"
         />
         
-        {/* Chip */}
+        {/* Chip - appears only when card outline is ~70% complete */}
         <rect
           x="20"
           y="24"
@@ -88,11 +93,12 @@ export default function LoadingScreen() {
           stroke="#A855F7"
           strokeWidth="1.5"
           strokeDasharray="72"
-          strokeDashoffset={72 - (72 * progress) / 100}
-          className="transition-all duration-300 delay-100"
+          strokeDashoffset={72 - (72 * chipProgress) / 100}
+          className="transition-all duration-300"
+          style={{ opacity: chipProgress > 0 ? 1 : 0 }}
         />
         
-        {/* Contactless */}
+        {/* Contactless - appears only when card outline is ~80% complete */}
         <circle
           cx="132"
           cy="32"
@@ -100,11 +106,12 @@ export default function LoadingScreen() {
           stroke="#A855F7"
           strokeWidth="1.5"
           strokeDasharray="44"
-          strokeDashoffset={44 - (44 * progress) / 100}
-          className="transition-all duration-300 delay-200"
+          strokeDashoffset={44 - (44 * contactlessProgress) / 100}
+          className="transition-all duration-300"
+          style={{ opacity: contactlessProgress > 0 ? 1 : 0 }}
         />
 
-        {/* NU Logo */}
+        {/* NU Logo - appears after 60% */}
         <text
           x="24"
           y="70"

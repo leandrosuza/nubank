@@ -325,10 +325,10 @@ export default function Card3D({ autoRotate: propAutoRotate = true }: Card3DProp
         />
       </mesh>
 
-      {/* Front face */}
+      {/* Front face - simplified without texture for now */}
       <mesh geometry={faceGeometry} position={[0, 0, 0.036 / 2 + 0.016]}>
         <meshPhysicalMaterial
-          map={frontTexture}
+          color="#ffffff"
           metalness={tier.metalness}
           roughness={tier.roughness}
           clearcoat={tier.clearcoat}
@@ -336,10 +336,10 @@ export default function Card3D({ autoRotate: propAutoRotate = true }: Card3DProp
         />
       </mesh>
 
-      {/* Back face */}
+      {/* Back face - simplified without texture for now */}
       <mesh geometry={faceGeometry} position={[0, 0, -(0.036 / 2 + 0.016)]} rotation={[0, Math.PI, 0]}>
         <meshPhysicalMaterial
-          map={backTexture}
+          color="#ffffff"
           metalness={tier.metalness}
           roughness={tier.roughness}
           clearcoat={tier.clearcoat}

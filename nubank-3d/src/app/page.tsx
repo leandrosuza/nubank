@@ -1,4 +1,5 @@
 import Hero from '@/components/sections/Hero';
+import FeatureHighlight from '@/components/sections/FeatureHighlight';
 import Freedom from '@/components/sections/Freedom';
 import CardSection from '@/components/sections/CardSection';
 import Closing from '@/components/sections/Closing';
@@ -12,6 +13,7 @@ export default function Home() {
       <LoadingScreen />
       <Nav />
       <Hero />
+      <FeatureHighlight />
       <Freedom />
       <CardSection />
       <Closing />

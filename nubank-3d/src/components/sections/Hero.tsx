@@ -114,12 +114,12 @@ export default function Hero() {
       <Scene autoRotate={autoRotate} />
 
       {/* Gradient overlay */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent via-transparent to-[#09060D]" />
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent via-transparent to-[#09060D] pointer-events-none" />
 
       {/* Content */}
       <div
         ref={textRef}
-        className="relative z-10 max-w-6xl mx-auto px-6 lg:px-12 text-center pointer-events-none"
+        className="relative z-10 max-w-6xl mx-auto px-6 lg:px-12 text-center"
       >
         <h1 className="text-6xl md:text-8xl lg:text-9xl font-bold text-white mb-8 leading-[0.9] tracking-tight">
           <span className="hero-word inline-block">Seu</span>{' '}
@@ -134,7 +134,7 @@ export default function Hero() {
 
         <button
           ref={buttonRef}
-          className="pointer-events-auto px-10 py-5 bg-white text-black font-semibold rounded-full transition-all duration-300 hover:bg-[#820AD1] hover:text-white shadow-lg hover:shadow-[#820AD1]/50"
+          className="relative z-20 px-10 py-5 bg-white text-black font-semibold rounded-full transition-all duration-300 hover:bg-[#820AD1] hover:text-white shadow-lg hover:shadow-[#820AD1]/50"
           onMouseEnter={() => handleButtonHover(true)}
           onMouseLeave={() => handleButtonHover(false)}
           onMouseDown={handleButtonPress}
@@ -144,7 +144,7 @@ export default function Hero() {
       </div>
 
       {/* Controls panel */}
-      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 z-10 flex flex-col items-center gap-4">
+      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center gap-4 pointer-events-none">
         {/* Auto-rotate toggle */}
         <button
           onClick={() => setAutoRotate(!autoRotate)}
